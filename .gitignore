@@ -1,0 +1,11 @@
+# Local / bi mat
+.env
+.claude/
+CLAUDE.md
+*.pdf
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
