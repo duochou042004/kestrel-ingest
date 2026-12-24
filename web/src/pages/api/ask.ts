@@ -1,11 +1,16 @@
 import type { APIRoute } from "astro";
-import { env } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import systemPrompt from "../../../../system_prompt.txt?raw";
 import { ask, findStore } from "../../lib/gemini.ts";
+import { PER_MINUTE, type Verdict } from "../../lib/limit.ts";
 
 export const prerender = false;
 
 const MAX_LENGTH = 500;
+const BLOCKED: Record<Exclude<Verdict, "ok">, string> = {
+  minute: `That is ${PER_MINUTE} questions in a minute. Wait a minute, then ask again.`,
+  day: "This demo has used up its questions for today. Try again tomorrow.",
+};
 
 // Giu lai giua cac request tren cung isolate, bot mot lan goi mang
 let store: string | undefined;
@@ -25,10 +30,8 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const ip = request.headers.get("cf-connecting-ip") ?? "local";
-  const { success } = await env.ASK_LIMIT.limit({ key: ip });
-  if (!success) {
-    return reply({ error: "That is 5 questions in a minute. Wait a minute, then ask again." }, 429);
-  }
+  const verdict = await exports.Limiter.getByName("web").take(ip);
+  if (verdict !== "ok") return reply({ error: BLOCKED[verdict] }, 429);
 
   try {
     store ??= await findStore(env.API_KEY);
