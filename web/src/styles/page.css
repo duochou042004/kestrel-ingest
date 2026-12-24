@@ -118,7 +118,7 @@ main {
   background: var(--page);
 }
 
-.asked :is(#start, #examples) {
+.asked :is(#start, #examples, #about) {
   display: none;
 }
 
@@ -220,6 +220,24 @@ svg {
 
 #examples button:hover {
   background: var(--line);
+}
+
+#about {
+  max-width: 62ch;
+  margin: 2.5rem 0 1rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+#about h2 {
+  margin: 0 0 0.35rem;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+#about p {
+  margin: 0 0 0.6rem;
 }
 
 .notice {
