@@ -5,6 +5,8 @@ Hoi mot cau:    python ask.py "cau hoi bat ky"
 """
 
 import sys
+import time
+from pathlib import Path
 
 try:
     # Chi can import la input() dung duoc phim mui ten va xoa dung chu co dau
@@ -21,13 +23,12 @@ from uploader import find_store, make_client
 MODELS = ["gemini-4-hydrogen", "gemini-helium", "gemini-3.6-flash"]
 # Model cuoi co luc mat hon 50 giay, de 60 giay thi hay bi loi "Deadline expired"
 TIMEOUT_MS = 120_000
+# Qua tai (503) thuong het sau vai giay, nen thu them mot vong roi moi bao loi
+ROUNDS = 2
+PAUSE_SECONDS = 3
 
-# Giu nguyen van theo de bai
-SYSTEM_PROMPT = """You are OptiBot, the customer-support bot for OptiSigns.com.
-• Tone: helpful, factual, concise.
-• Only answer using the uploaded docs.
-• Max 5 bullet points; else link to the doc.
-• Cite up to 3 "Article URL:" lines per reply."""
+# Giu nguyen van theo de bai. De o file rieng vi web/ dung chung
+SYSTEM_PROMPT = (Path(__file__).parent / "system_prompt.txt").read_text(encoding="utf-8").strip()
 
 
 def ask(client, store_name, question):
@@ -40,7 +41,8 @@ def ask(client, store_name, question):
             timeout=TIMEOUT_MS, retry_options=types.HttpRetryOptions(attempts=1)
         ),
     )
-    for model in MODELS:
+    attempts = MODELS * ROUNDS
+    for index, model in enumerate(attempts, start=1):
         try:
             response = client.models.generate_content(
                 model=model, contents=question, config=config
@@ -50,8 +52,10 @@ def ask(client, store_name, question):
             # Loi 4xx khac 429 la do minh goi sai, doi model cung khong het.
             # Con lai (het luot, qua tai, timeout) thi thu model ke tiep.
             our_fault = isinstance(error, errors.ClientError) and error.code != 429
-            if our_fault or model == MODELS[-1]:
+            if our_fault or index == len(attempts):
                 raise
+            if index % len(MODELS) == 0:
+                time.sleep(PAUSE_SECONDS)
     metadata = response.candidates[0].grounding_metadata if response.candidates else None
     chunks = (metadata.grounding_chunks if metadata else None) or []
     slugs = [c.retrieved_context.title for c in chunks if c.retrieved_context]

@@ -1,0 +1,79 @@
+---
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "../styles/page.css";
+import { titleTable } from "../lib/sources.ts";
+
+const examples = [
+  "How do I add a YouTube video?",
+  "My screen shows as offline, how can I troubleshoot it?",
+  "How do I show two things on one screen?",
+];
+
+// Trang duoc dung san luc build, nen chi bang ten bai di ra trinh duyet, khong phai noi dung bai
+const articles = import.meta.glob<string>("../../../data/articles/*.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const titles = JSON.stringify(titleTable(Object.values(articles))).replaceAll("<", "\\u003c");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>KestrelBot</title>
+    <meta name="description" content="Ask a question about OptiSigns and get an answer from its help articles." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <header>
+      <img src="/favicon.svg" alt="" width="32" height="32" />
+      <h1>KestrelBot</h1>
+      <button id="new-chat" type="button">New chat</button>
+    </header>
+
+    <main>
+      <section id="start">
+        <p class="greeting">Ask a question about OptiSigns</p>
+        <p>
+          Answers come from the OptiSigns help articles, with links to the ones used. Each question
+          is answered on its own, so include the details every time.
+        </p>
+      </section>
+      <div id="transcript" aria-live="polite"></div>
+    </main>
+
+    <div class="dock">
+      <form id="ask">
+        <textarea
+          id="question"
+          name="question"
+          rows="1"
+          maxlength="500"
+          placeholder="Type your question"
+          aria-label="Your question"
+          autocomplete="off"
+          enterkeyhint="send"
+          autofocus></textarea>
+        <button type="submit" title="Send" aria-label="Send" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4.5M5 11.500l7-7 7 7"></path></svg>
+        </button>
+      </form>
+      <ul id="examples">
+        {examples.map((question) => <li><button type="button">{question}</button></li>)}
+      </ul>
+      <p class="notice">
+        This is a take-home test project, not the official OptiSigns assistant.{" "}
+        <a href="https://github.com/duochou042004/kestrel-ingest">View the code</a>
+      </p>
+    </div>
+
+    <script type="application/json" id="titles" is:inline set:html={titles} />
+    <script>
+      import "../scripts/chat.ts";
+    </script>
+  </body>
+</html>
