@@ -8,6 +8,7 @@ Scrapes a Zendesk help center into clean Markdown, syncs only the changes to a G
 | `uploader.py` | Chunks, uploads the delta through the API, logs file and chunk counts |
 | `main.py` | Daily job: scrape, then sync, then exit (non-zero on any failure) |
 | `ask.py` | The assistant: answers any question from the docs (system prompt + File Search) |
+| `web/` | KestrelBot: the same assistant as a web page (Astro on Cloudflare Workers), [live demo](https://kestrel-ingest.duongchausky.workers.dev), limited to 5 questions a minute per visitor |
 
 ## Setup
 Needs Python 3.13 and a [Gemini API key](https://aistudio.google.com/apikey).

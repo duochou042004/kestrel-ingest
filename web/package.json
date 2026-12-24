@@ -1,0 +1,23 @@
+{
+  "name": "kestrel-ingest-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && cf deploy",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "astro": "^7.5.3",
+    "dompurify": "^3.5.2",
+    "marked": "^18.4.4"
+  },
+  "devDependencies": {
+    "cf": "^1.4.0",
+    "typescript": "^7.1.2"
+  }
+}
