@@ -221,11 +221,15 @@ def load_documents(data_dir=DATA_DIR):
     return state
 
 
-def main():
+def setup_logging():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     # Thu vien HTTP ghi moi request mot dong, lam chim cac so lieu can xem
     for name in ("httpx", "httpx2", "google_genai"):
         logging.getLogger(name).setLevel(logging.WARNING)
+
+
+def main():
+    setup_logging()
     counts = sync(make_client(), load_documents())
     return 1 if counts["failed"] else 0
 

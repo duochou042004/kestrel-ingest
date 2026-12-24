@@ -1,0 +1,64 @@
+name: Daily ingest
+
+on:
+  schedule:
+    # 08:17 gio Viet Nam. Tranh phut 0 vi GitHub hay tre hoac bo job luc cao diem
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+# Chi can de ghi log len nhanh job-logs
+permissions:
+  contents: write
+
+# Hai job chay cung luc se upload trung bai
+concurrency:
+  group: daily-ingest
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LOG: last-run.log
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t main.py .
+
+      - name: Run job
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+        run: |
+          set -o pipefail
+          docker run --rm -e API_KEY main.py 2>&1 | tee "$RUNNER_TEMP/$LOG"
+
+      # Log cua Actions bat buoc dang nhap moi xem duoc, nen dua them mot ban cong khai
+      - name: Publish log
+        if: always()
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+          STATUS: ${{ job.status }}
+        run: |
+          file="$RUNNER_TEMP/$LOG"
+          touch "$file"
+          # Actions chi che key tren man hinh, khong che trong file
+          if [ -n "$API_KEY" ] && grep -qF -- "$API_KEY" "$file"; then
+            echo "Log co chua API key, khong cong khai"
+            exit 1
+          fi
+          counts=$(grep -o 'added=.*' "$file" | tail -n 1 || true)
+          printf '\nstatus=%s commit=%s\n%s\n' "$STATUS" "$GITHUB_SHA" "$RUN_URL" >> "$file"
+
+          if git fetch origin job-logs; then
+            git switch --force-create job-logs FETCH_HEAD
+          else
+            git switch --orphan job-logs
+          fi
+          cp "$file" "$LOG"
+          git add "$LOG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: $STATUS ${counts:-khong co so lieu}"
+          git push origin job-logs

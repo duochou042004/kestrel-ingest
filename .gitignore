@@ -2,6 +2,7 @@
 .env
 .claude/
 CLAUDE.md
+docs/
 *.pdf
 
 # Python
