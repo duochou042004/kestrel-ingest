@@ -1,4 +1,4 @@
-"""Test viec chuyen model khi het luot free tier, khong goi mang."""
+"""Test chuyen model khi het luot free tier va che do hoi lien tiep, khong goi mang."""
 
 import sys
 from pathlib import Path
@@ -37,3 +37,48 @@ def test_other_errors_are_not_hidden():
     bad_request = errors.ClientError(400, {"error": {"message": "goi sai"}})
     with pytest.raises(errors.ClientError):
         ask.ask(fake_client({ask.MODELS[0]: bad_request}), "stores/1", "hi")
+
+
+def run_main(monkeypatch, args, typed=()):
+    """Chay ask.main() voi ban phim gia; tra ve cac cau hoi da gui di.
+
+    typed: moi phan tu la mot dong go vao, hoac mot exception (Ctrl+C, Ctrl+D).
+    """
+    asked, lines = [], iter(typed)
+
+    def fake_ask(client, store_name, question):
+        asked.append(question)
+        if question == "loi":
+            raise TimeoutError("qua lau")
+        return f"tra loi {question}", ["bai-a"], "model-x"
+
+    def fake_input(prompt):
+        line = next(lines)
+        if isinstance(line, type):
+            raise line
+        return line
+
+    monkeypatch.setattr(ask, "make_client", lambda: None)
+    monkeypatch.setattr(ask, "find_store", lambda client: SimpleNamespace(name="stores/1"))
+    monkeypatch.setattr(ask, "ask", fake_ask)
+    monkeypatch.setattr("builtins.input", fake_input)
+    monkeypatch.setattr(sys, "argv", ["ask.py", *args])
+    ask.main()
+    return asked
+
+
+def test_question_as_argument_answers_once_and_exits(monkeypatch, capsys):
+    # typed rong: neu lo hoi them thi next() se bao loi
+    assert run_main(monkeypatch, ["How", "to pair?"]) == ["How to pair?"]
+    assert "tra loi How to pair?" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("quit_by", ["exit", "QUIT", KeyboardInterrupt, EOFError])
+def test_no_argument_keeps_asking_until_quit(monkeypatch, quit_by):
+    assert run_main(monkeypatch, [], ["cau 1", "  ", "cau 2", quit_by]) == ["cau 1", "cau 2"]
+
+
+def test_one_failed_question_does_not_end_the_chat(monkeypatch, capsys):
+    assert run_main(monkeypatch, [], ["loi", "cau 2", "exit"]) == ["loi", "cau 2"]
+    out = capsys.readouterr().out
+    assert "qua lau" in out and "tra loi cau 2" in out
