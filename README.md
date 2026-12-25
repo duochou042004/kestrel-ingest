@@ -32,7 +32,7 @@ docker run -e API_KEY=... main.py
 ```
 
 ## Daily job
-GitHub Actions runs the Docker image every day at 01:17 UTC ([workflow](.github/workflows/daily-ingest.yml)).
+GitHub Actions runs the Docker image every day at 07:43 UTC ([workflow](.github/workflows/daily-ingest.yml)).
 **Logs:** [last run](https://github.com/duochou042004/kestrel-ingest/blob/job-logs/last-run.log) · [all runs](https://github.com/duochou042004/kestrel-ingest/commits/job-logs), one commit per run. They live on a branch because GitHub hides Actions logs from signed-out visitors.
 
 **Delta:** each article's Markdown is hashed and compared with the hash stored as metadata in the File Search store, so the job needs no disk between runs. It logs `added`, `updated`, `skipped`, plus `removed` and `failed`.
