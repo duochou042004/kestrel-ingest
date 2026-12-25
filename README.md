@@ -32,8 +32,8 @@ docker run -e API_KEY=... main.py
 ```
 
 ## Daily job
-GitHub Actions runs the Docker image every day at 07:43 UTC ([workflow](.github/workflows/daily-ingest.yml)).
-**Logs:** [last run](https://github.com/duochou042004/kestrel-ingest/blob/job-logs/last-run.log) · [all runs](https://github.com/duochou042004/kestrel-ingest/commits/job-logs), one commit per run. They live on a branch because GitHub hides Actions logs from signed-out visitors.
+A GitLab CI schedule runs the Docker image once a day at about 08:10 UTC ([config](.gitlab-ci.yml), [public mirror](https://gitlab.com/duochou042004/kestrel-ingest)). GitHub Actions never fired its own schedule for this new repo, so [that workflow](.github/workflows/daily-ingest.yml) is kept for manual runs only.
+**Logs:** [a scheduled run](https://gitlab.com/duochou042004/kestrel-ingest/-/jobs/19306454775) · [all runs](https://gitlab.com/duochou042004/kestrel-ingest/-/pipelines) · [latest log file](https://gitlab.com/duochou042004/kestrel-ingest/-/jobs/artifacts/main/raw/last-run.log?job=ingest) (downloads). No sign-in needed.
 
 **Delta:** each article's Markdown is hashed and compared with the hash stored as metadata in the File Search store, so the job needs no disk between runs. It logs `added`, `updated`, `skipped`, plus `removed` and `failed`.
 

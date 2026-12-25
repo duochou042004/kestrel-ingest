@@ -1,9 +1,7 @@
 name: Daily ingest
 
 on:
-  schedule:
-    # 14:43 gio Viet Nam. Tranh phut 0 vi GitHub hay tre hoac bo job luc cao diem
-    - cron: "43 7 * * *"
+  # Chi chay tay. Lich hang ngay nam ben GitLab (.gitlab-ci.yml), vi lich o day khong tu chay
   workflow_dispatch:
 
 # Chi can de ghi log len nhanh job-logs
