@@ -1,6 +1,7 @@
 # Chan het roi mo tung file, de .env va tai lieu rieng khong bao gio lot vao image
 *
 !requirements.txt
-!scraper.py
-!uploader.py
+!kestrel/__init__.py
+!kestrel/scraper.py
+!kestrel/uploader.py
 !main.py

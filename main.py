@@ -9,8 +9,7 @@ import sys
 
 import requests
 
-import scraper
-import uploader
+from kestrel import scraper, uploader
 
 log = logging.getLogger("main")
 
