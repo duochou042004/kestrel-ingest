@@ -1,0 +1,21 @@
+# Chay song song voi lich ben GitHub Actions, vi lich GitHub tung khong tu chay
+ingest:
+  image: docker:29
+  services:
+    - docker:29-dind
+  variables:
+    DOCKER_TLS_CERTDIR: /certs
+  rules:
+    # Push code khong duoc kich hoat job, chi lich hoac bam chay tay
+    - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"
+  # Hai job chay cung luc se upload trung bai
+  resource_group: daily-ingest
+  timeout: 45 minutes
+  script:
+    - docker build -t main.py .
+    - set -o pipefail
+    - docker run --rm -e API_KEY main.py 2>&1 | tee last-run.log
+  artifacts:
+    when: always
+    paths:
+      - last-run.log
