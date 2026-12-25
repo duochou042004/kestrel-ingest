@@ -1,8 +1,8 @@
-2026-12-24 15:57:39,381 INFO Da scrape 399 bai
-2026-12-24 15:57:44,539 INFO Store fileSearchStores/optibotkb-7c6nik5rscl7: can upload 0 bai
-2026-12-24 15:57:44,561 INFO added=0 updated=0 skipped=399 removed=0 failed=0
-2026-12-24 15:57:44,561 INFO Embedded lan nay: 0 files, 0 chunks
-2026-12-24 15:57:44,572 INFO Tong trong store: 399 files, 1549 chunks
+2026-12-25 04:35:20,387 INFO Da scrape 399 bai
+2026-12-25 04:35:25,623 INFO Store fileSearchStores/optibotkb-7c6nik5rscl7: can upload 0 bai
+2026-12-25 04:35:25,654 INFO added=0 updated=0 skipped=399 removed=0 failed=0
+2026-12-25 04:35:25,654 INFO Embedded lan nay: 0 files, 0 chunks
+2026-12-25 04:35:25,669 INFO Tong trong store: 399 files, 1549 chunks
 
-status=success commit=ed6f1b869ba07a603e2ed84f88a1bdcbc022bb52
-https://github.com/duochou042004/kestrel-ingest/actions/runs/51619665336
+status=success commit=a77653938034c1960642f27a8091f67c2278c6f5
+https://github.com/duochou042004/kestrel-ingest/actions/runs/51725386141
