@@ -9,7 +9,7 @@ from google.genai import errors
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-import ask
+from kestrel import ask
 
 
 def fake_client(failures):
@@ -31,6 +31,21 @@ def test_falls_back_to_next_model_on_quota_or_timeout():
     quota = errors.ClientError(429, {"error": {"message": "het luot"}})
     client = fake_client({ask.MODELS[0]: quota, ask.MODELS[1]: TimeoutError()})
     assert ask.ask(client, "stores/1", "hi") == ("ok", ["bai-a"], ask.MODELS[2])
+
+
+def test_tries_a_second_round_when_every_model_is_busy(monkeypatch):
+    busy = errors.ServerError(503, {"error": {"message": "qua tai"}})
+    failures = dict.fromkeys(ask.MODELS, busy)
+    # Trong luc nghi giua hai vong thi model cuoi het qua tai
+    monkeypatch.setattr(ask.time, "sleep", lambda seconds: failures.pop(ask.MODELS[-1]))
+    assert ask.ask(fake_client(failures), "stores/1", "hi")[2] == ask.MODELS[-1]
+
+
+def test_gives_up_after_the_last_round(monkeypatch):
+    busy = errors.ServerError(503, {"error": {"message": "qua tai"}})
+    monkeypatch.setattr(ask.time, "sleep", lambda seconds: None)
+    with pytest.raises(errors.ServerError):
+        ask.ask(fake_client(dict.fromkeys(ask.MODELS, busy)), "stores/1", "hi")
 
 
 def test_other_errors_are_not_hidden():

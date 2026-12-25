@@ -7,7 +7,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY scraper.py uploader.py main.py ./
+COPY main.py .
+COPY kestrel/ kestrel/
 
 # Khong chay bang root; job chi can quyen ghi vao data/
 RUN useradd --no-create-home app && install -d -o app data

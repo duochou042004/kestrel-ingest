@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-import scraper
+from kestrel import scraper
 
 
 def article(body, article_id=123, name="How-To-Test", updated_at="2026-01-01T00:00:00Z"):

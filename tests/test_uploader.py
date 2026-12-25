@@ -9,7 +9,7 @@ from google.genai import types
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-import uploader
+from kestrel import uploader
 
 URL = "Article URL: https://support.optisigns.com/hc/en-us/articles/1-A"
 

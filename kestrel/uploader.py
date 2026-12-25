@@ -1,8 +1,3 @@
-"""Dong bo cac bai Markdown len Gemini File Search store qua API.
-
-Chay: python uploader.py (can API_KEY trong .env, va da chay scraper.py truoc)
-"""
-
 import io
 import json
 import logging
@@ -16,7 +11,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from scraper import DATA_DIR
+from kestrel.scraper import DATA_DIR
 
 STORE_NAME = "optibot-kb"
 WORKERS = 5

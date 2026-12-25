@@ -2,8 +2,8 @@ name: Daily ingest
 
 on:
   schedule:
-    # 08:17 gio Viet Nam. Tranh phut 0 vi GitHub hay tre hoac bo job luc cao diem
-    - cron: "17 1 * * *"
+    # 14:43 gio Viet Nam. Tranh phut 0 vi GitHub hay tre hoac bo job luc cao diem
+    - cron: "43 7 * * *"
   workflow_dispatch:
 
 # Chi can de ghi log len nhanh job-logs
