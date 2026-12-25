@@ -1,9 +1,3 @@
-"""Tai bai viet tu Zendesk Help Center va luu thanh Markdown sach.
-
-Chay: python scraper.py
-Ket qua: data/articles/<slug>.md va data/state.json
-"""
-
 import hashlib
 import html
 import json
@@ -22,7 +16,7 @@ from urllib3.util.retry import Retry
 
 API_URL = "https://support.optisigns.com/api/v2/help_center/en-us/articles.json"
 MIN_ARTICLES = 30
-DATA_DIR = Path(__file__).parent / "data"
+DATA_DIR = Path(__file__).parent.parent / "data"
 
 HEADINGS = ["h1", "h2", "h3", "h4", "h5", "h6"]
 # The la nam ngoai danh sach nay thuc ra la placeholder quen escape, vd "<your name>"

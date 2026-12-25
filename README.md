@@ -4,10 +4,10 @@ Scrapes a Zendesk help center into clean Markdown, syncs only the changes to a G
 
 | File | Role |
 |---|---|
-| `scraper.py` | Zendesk API → `data/articles/<slug>.md` (399 articles) + `data/state.json` |
-| `uploader.py` | Chunks, uploads the delta through the API, logs file and chunk counts |
+| `kestrel/scraper.py` | Zendesk API → `data/articles/<slug>.md` (399 articles) + `data/state.json` |
+| `kestrel/uploader.py` | Chunks, uploads the delta through the API, logs file and chunk counts |
 | `main.py` | Daily job: scrape, then sync, then exit (non-zero on any failure) |
-| `ask.py` | The assistant: answers any question from the docs (system prompt + File Search) |
+| `kestrel/ask.py` | The assistant: answers any question from the docs (system prompt + File Search) |
 | `web/` | KestrelBot: the same assistant as a web page (Astro on Cloudflare Workers), [live demo](https://kestrel-ingest.duongchausky.workers.dev), limited to 5 questions a minute per visitor |
 
 ## Setup
@@ -20,10 +20,10 @@ cp .env.sample .env    # then fill in API_KEY
 
 ## Run locally
 ```bash
-python main.py                                   # scrape + upload the delta (first run: ~11 min)
-python ask.py                                    # chat: ask anything about the docs, Ctrl+C to quit
-python ask.py "How do I add a YouTube video?"    # or ask one question and exit
-pip install pytest && python -m pytest -q        # tests, no network or key needed
+python main.py                                          # scrape + upload the delta (first run: ~11 min)
+python -m kestrel.ask                                   # chat: ask anything about the docs, Ctrl+C to quit
+python -m kestrel.ask "How do I add a YouTube video?"   # or ask one question and exit
+pip install pytest && python -m pytest -q               # tests, no network or key needed
 ```
 Or with Docker, which runs once and exits 0:
 ```bash

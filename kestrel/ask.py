@@ -1,9 +1,3 @@
-"""Hoi OptiBot tu terminal, dung File Search store da upload.
-
-Hoi lien tiep:  python ask.py
-Hoi mot cau:    python ask.py "cau hoi bat ky"
-"""
-
 import sys
 import time
 from pathlib import Path
@@ -16,7 +10,7 @@ except ImportError:
 
 from google.genai import errors, types
 
-from uploader import find_store, make_client
+from kestrel.uploader import find_store, make_client
 
 # Free tier gioi han so cau hoi moi ngay theo tung model (gemini-4-hydrogen: 20),
 # nen het luot hoac qua tai thi chuyen sang model ke tiep
@@ -28,7 +22,8 @@ ROUNDS = 2
 PAUSE_SECONDS = 3
 
 # Giu nguyen van theo de bai. De o file rieng vi web/ dung chung
-SYSTEM_PROMPT = (Path(__file__).parent / "system_prompt.txt").read_text(encoding="utf-8").strip()
+PROMPT_FILE = Path(__file__).parent.parent / "system_prompt.txt"
+SYSTEM_PROMPT = PROMPT_FILE.read_text(encoding="utf-8").strip()
 
 
 def ask(client, store_name, question):
