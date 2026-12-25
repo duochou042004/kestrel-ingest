@@ -1,4 +1,4 @@
-# Chay song song voi lich ben GitHub Actions, vi lich GitHub tung khong tu chay
+# Daily job. Gio chay dat o Pipeline schedules cua project GitLab, khong nam trong file nay
 ingest:
   image: docker:29
   services:
